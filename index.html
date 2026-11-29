@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Vade Mecum Sequencial</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-law">§ ORDEM</span>
+      <div>
+        <h1>Lei Seca & Jurisprudência</h1>
+        <span class="subtitle" id="headerProgress">Artigo 1 de 1</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnToggleStudyMode" class="btn-icon-top" title="Ocultar destaques para revisão ativa">👁️</button>
+      <button id="btnAddArticle" class="btn-icon-top" title="Novo Artigo">+</button>
+      <button id="btnMenu" class="btn-icon-top" title="Painel e Backup">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Barra de Seleção Rápida de Matéria -->
+  <nav class="law-tabs" id="lawTabs"></nav>
+
+  <!-- Barra de Busca e Salto Ordenado por Artigo -->
+  <div class="subbar">
+    <input type="text" id="searchInput" placeholder="Buscar artigo, súmula ou tema..." />
+    <select id="articleJumpSelect" title="Ir direto para o artigo na ordem"></select>
+  </div>
+
+  <!-- Área Principal: 1 Artigo por Tela em Ordem Sequencial -->
+  <main class="reader-stage" id="readerStage">
+    <div id="singleArticleContainer" class="single-card-wrapper"></div>
+  </main>
+
+  <!-- Barra Inferior Fixa com Setas de Navegação -->
+  <footer class="bottom-nav">
+    <button id="btnPrev" class="nav-btn">◀ Anterior</button>
+    <button id="btnMarkRead" class="nav-btn nav-read">✓ Lido</button>
+    <button id="btnNext" class="nav-btn nav-primary">Próximo ➜</button>
+  </footer>
+
+  <!-- Modal Painel & Backup -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Painel & Backup</h2>
+        <button class="close-modal" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong id="statTotal">0</strong>
+          <span>Total</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statRead">0</strong>
+          <span>Lidos</span>
+        </div>
+        <div class="stat-box alert">
+          <strong id="statDue">0</strong>
+          <span>Revisar (15d)</span>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="onlyDueCheckbox" />
+        <span>Mostrar apenas artigos pendentes de revisão (15+ dias)</span>
+      </label>
+
+      <div class="backup-actions">
+        <button id="btnExport" class="btn btn-primary">Exportar Backup (.json)</button>
+        <label class="btn btn-outline">
+          Importar Backup (.json)
+          <input type="file" id="importFile" accept=".json" hidden />
+        </label>
+        <button id="btnResetDefault" class="btn btn-danger">Restaurar Banco Ordenado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar / Editar Artigo -->
+  <div id="articleModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Cadastrar Artigo</h2>
+        <button class="close-modal" data-close="articleModal">&times;</button>
+      </div>
+      <form id="articleForm">
+        <input type="hidden" id="editId" />
+
+        <div class="form-group">
+          <label>Categoria / Disciplina</label>
+          <select id="fCategory" required>
+            <option value="Constituição Federal">Constituição Federal</option>
+            <option value="Código Penal">Código Penal</option>
+            <option value="Processo Penal">Processo Penal</option>
+            <option value="Código Civil">Código Civil</option>
+            <option value="Legislação Penal">Legislação Penal Especial</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Diploma Legal</label>
+          <input type="text" id="fLaw" placeholder="Ex: CF/88, Código Penal, CPP, Lei 11.343/2006" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Número de Ordem (ex: 1, 2, 5, 37)</label>
+            <input type="number" step="0.1" id="fOrder" placeholder="Ex: 1" required />
+          </div>
+          <div class="form-group">
+            <label>Artigo / Dispositivo</label>
+            <input type="text" id="fArticle" placeholder="Ex: Art. 1º — Fundamentos da República" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Síntese da Norma (use **PALAVRA** para caixa alta/amarelo e ==PRAZO== para vermelho)</label>
+          <textarea id="fText" rows="5" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Jurisprudência Cobrada (STF / STJ / Súmulas)</label>
+          <textarea id="fJuris" rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Pegadinha de Banca (FGV / CEBRASPE)</label>
+          <textarea id="fTrap" rows="2"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-close="articleModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
